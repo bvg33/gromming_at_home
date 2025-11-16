@@ -11,7 +11,7 @@ public class WebHookBotService
     public BotApiMethod<?> onWebhookUpdateReceived(Update update)
     {
         String chatId = String.valueOf(update.getMessage().getChatId());
-        String text = "Кот любимый, самый лучший, самый классный, как бурак пиздец он красный";
+        String text = "Кот мой кот, любимый кот, самый лучший, самый классный, как бурак пиздец он красный";
         return new SendMessage(chatId, text);
     }
 }
