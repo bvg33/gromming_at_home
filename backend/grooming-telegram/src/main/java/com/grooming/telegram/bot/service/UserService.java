@@ -28,7 +28,6 @@ public class UserService
         user.setTelegramUserId(userId);
         user.setChatId(chatId);
         repository.save(user);
-
         redisTemplate.opsForValue().set(USER_PREFIX + userId, chatId);
     }
 
