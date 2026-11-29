@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+    <title>Grooming Booking</title>
+
+    <style>
+        :root {
+          --bg: var(--tg-theme-bg-color, #0f0f10);
+          --card: var(--tg-theme-secondary-bg-color, #1c1c1e);
+          --text: var(--tg-theme-text-color, #ffffff);
+          --hint: var(--tg-theme-hint-color, #8e8e93);
+          --accent: var(--tg-theme-button-color, #2AABEE);
+          --accent-text: var(--tg-theme-button-text-color, #ffffff);
+          --stroke: rgba(255,255,255,0.08);
+        }
+
+        * {
+          box-sizing: border-box;
+          -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+          margin: 0;
+          font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+          background: var(--bg);
+          color: var(--text);
+          padding: 16px;
+        }
+
+        h1 {
+          font-size: 22px;
+          margin-bottom: 4px;
+        }
+
+        .subtitle {
+          color: var(--hint);
+          font-size: 13px;
+          margin-bottom: 16px;
+        }
+
+        .card {
+          background: var(--card);
+          border-radius: 16px;
+          padding: 14px;
+          margin-bottom: 12px;
+          border: 1px solid var(--stroke);
+          animation: fadeUp 0.3s ease;
+        }
+
+        label {
+          font-size: 12px;
+          color: var(--hint);
+          display: block;
+          margin-bottom: 6px;
+        }
+
+        input, select {
+          width: 100%;
+          padding: 12px;
+          border-radius: 12px;
+          border: 1px solid var(--stroke);
+          background: rgba(255,255,255,0.03);
+          color: var(--text);
+          font-size: 15px;
+          outline: none;
+          transition: 0.2s;
+        }
+
+        input:focus, select:focus {
+          border-color: var(--accent);
+          transform: scale(1.01);
+        }
+
+        .row {
+          display: flex;
+          gap: 10px;
+        }
+
+        .chip {
+          flex: 1;
+          padding: 12px;
+          border-radius: 14px;
+          text-align: center;
+          border: 1px solid var(--stroke);
+          background: rgba(255,255,255,0.02);
+          cursor: pointer;
+          transition: 0.2s;
+          user-select: none;
+        }
+
+        .chip:active {
+          transform: scale(0.96);
+        }
+
+        .chip.active {
+          background: var(--accent);
+          color: var(--accent-text);
+          border: none;
+          box-shadow: 0 6px 20px rgba(42,171,238,0.25);
+        }
+
+        .button {
+          width: 100%;
+          padding: 14px;
+          border-radius: 14px;
+          border: none;
+          font-size: 16px;
+          font-weight: 600;
+          background: var(--accent);
+          color: var(--accent-text);
+          cursor: pointer;
+          transition: 0.2s;
+          margin-top: 6px;
+        }
+
+        .button:active {
+          transform: scale(0.97);
+        }
+
+        .footer {
+          text-align: center;
+          font-size: 11px;
+          color: var(--hint);
+          margin-top: 10px;
+          opacity: 0.7;
+        }
+
+        @keyframes fadeUp {
+          from {
+            opacity: 0;
+            transform: translateY(8px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>🐾 Запись на груминг</h1>
+<div class="subtitle">Выберите параметры записи</div>
+
+<div class="card">
+    <label>Животное</label>
+    <div class="row">
+        <div class="chip active" id="dog" onclick="selectAnimal('DOG')">🐶 Собака</div>
+        <div class="chip" id="cat" onclick="selectAnimal('CAT')">🐱 Кошка</div>
+    </div>
+</div>
+
+<div class="card">
+    <label>Порода</label>
+    <input id="breed" placeholder="Например: Шпиц" />
+</div>
+
+<div class="card">
+    <label>Услуга</label>
+    <select id="service">
+        <option value="">Выберите услугу</option>
+        <option value="HAIRCUT">✂️ Стрижка</option>
+        <option value="WASH">🛁 Мытьё</option>
+        <option value="FULL">✨ Комплекс</option>
+    </select>
+</div>
+
+<button class="button" onclick="submitForm()">Записаться</button>
+
+<div class="footer">Telegram Grooming App</div>
+
+<script>
+    const tg = window.Telegram?.WebApp;
+
+    if (!tg) {
+        alert("❌ Открой форму через Telegram");
+        throw new Error("Not in Telegram WebApp");
+    }
+
+    tg.ready();
+    tg.expand();
+
+    let animal = "DOG";
+    let isSubmitting = false;
+
+    function selectAnimal(type) {
+        animal = type;
+
+        document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+
+        document.getElementById(type === "DOG" ? "dog" : "cat")
+            .classList.add('active');
+
+        tg.HapticFeedback?.selectionChanged();
+    }
+
+    async function submitForm() {
+        if (isSubmitting) return;
+        isSubmitting = true;
+
+        const breed = document.getElementById("breed").value;
+        const service = document.getElementById("service").value;
+
+        if (!breed || !service) {
+            tg.HapticFeedback?.notificationOccurred("error");
+            alert("Заполните все поля");
+            isSubmitting = false;
+            return;
+        }
+
+        const payload = {
+            type: animal,
+            breed: breed,
+            procedureType: service
+        };
+
+        try {
+            // отправка данных в Telegram
+            tg.sendData(JSON.stringify(payload));
+
+            // feedback пользователю
+            tg.HapticFeedback?.notificationOccurred("success");
+
+            // критически важный таймаут
+            await new Promise(resolve => setTimeout(resolve, 1000));
+
+            tg.close();
+
+        } catch (e) {
+            tg.HapticFeedback?.notificationOccurred("error");
+            alert("Ошибка отправки");
+            isSubmitting = false;
+        }
+    }
+
+    window.testSend = () => {
+        tg.sendData("TEST_FROM_WEBAPP");
+    };
+</script>
+
+</body>
+</html>
