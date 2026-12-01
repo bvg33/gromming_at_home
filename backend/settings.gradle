@@ -1,0 +1,3 @@
+rootProject.name = 'grooming'
+include 'grooming-telegram', 'booking-slot-service'
+
