@@ -33,7 +33,7 @@ public class FillDaySlotCommand implements ICommand
         userService.saveSlotForUser(userId, slotTime);
 
         WebAppInfo webApp = new WebAppInfo();
-        webApp.setUrl("https://groomingathome.loan/");
+        webApp.setUrl("https://groomingathome.loan/app");
 
         KeyboardButton button = new KeyboardButton();
         button.setText("🐾 Записаться на груминг");
